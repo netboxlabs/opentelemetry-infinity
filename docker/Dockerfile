@@ -20,7 +20,7 @@ RUN if [ -n "$OTELCOL_VERSION" ] && ! echo "$OTELCOL_VERSION" | grep -Eq '^v[0-9
 RUN make build && mv build/otlpinf /exe
 RUN upx /exe
 
-FROM alpine:3
+FROM alpine:3 AS final
 
 RUN apk update && apk upgrade --no-cache && mkdir /opt/otlpinf/
 

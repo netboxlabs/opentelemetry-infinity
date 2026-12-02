@@ -43,5 +43,8 @@ runs:
         push: ${{ inputs.push }}
         cache-from: type=gha
         cache-to: type=gha,mode=max
+        # A cached final stage keeps the Alpine packages it was first built
+        # with until alpine:3 itself moves, so apk upgrade runs on every build.
+        no-cache-filters: final
         tags: ${{ inputs.tags }}
         build-args: ${{ inputs.build-args }}

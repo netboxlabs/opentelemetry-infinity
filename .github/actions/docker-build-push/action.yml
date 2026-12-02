@@ -4,6 +4,10 @@ inputs:
   tags:
     description: "Newline-separated list of image tags."
     required: true
+  context:
+    description: "Build context. docker/Dockerfile is always read from the workspace root."
+    required: false
+    default: "."
   platforms:
     description: "Target platforms."
     required: false
@@ -37,7 +41,7 @@ runs:
     - name: Build image and push
       uses: docker/build-push-action@f9f3042f7e2789586610d6e8b85c8f03e5195baf # v7.2.0
       with:
-        context: .
+        context: ${{ inputs.context }}
         file: docker/Dockerfile
         platforms: ${{ inputs.platforms }}
         push: ${{ inputs.push }}

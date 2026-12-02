@@ -22,9 +22,8 @@ RUN upx /exe
 
 FROM alpine:3 AS final
 
-RUN apk update && apk upgrade --no-cache && mkdir /opt/otlpinf/
+RUN apk update && apk upgrade --no-cache && apk add --no-cache ca-certificates-bundle && mkdir /opt/otlpinf/
 
-COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=builder /exe /
 
 ENTRYPOINT ["/exe"]

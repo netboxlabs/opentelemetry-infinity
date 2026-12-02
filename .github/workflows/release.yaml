@@ -1,6 +1,12 @@
 name: otlpinf-release
 on:
   workflow_dispatch:
+    inputs:
+      republish:
+        description: Rebuild the latest release's image with current Alpine packages instead of checking for a new collector release
+        required: false
+        type: boolean
+        default: false
   push:
     branches: [ "main" ]
   schedule:
@@ -18,6 +24,7 @@ concurrency:
 
 jobs:
   check:
+    if: ${{ !inputs.republish }}
     outputs:
       release: ${{ steps.early.outputs.release }}
       previous: ${{ steps.early.outputs.previous }}
@@ -153,3 +160,54 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE: ${{ needs.check.outputs.release }}
         run: gh workflow run otlpinf-build --repo "$GITHUB_REPOSITORY" --ref main -f version="$RELEASE"
+
+  # Rebuild the latest release's image so it picks up Alpine fixes published
+  # after the release. Only docker/Dockerfile is main's: everything it reads,
+  # including the Makefile, comes from the release tag, so otlpinf's code does
+  # not change. No GitHub release or asset changes.
+  republish:
+    if: ${{ inputs.republish }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Require main
+        if: ${{ github.ref != 'refs/heads/main' }}
+        run: |
+          echo "::error::republish runs from main only, got $GITHUB_REF"
+          exit 1
+
+      - name: Find the latest release
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          # The image build pastes the release into a shell command.
+          if ! [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::latest release ${version:0:100} does not look like v1.2.3"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Check out the release
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: refs/tags/${{ steps.latest.outputs.version }}
+          path: release-src
+          persist-credentials: false
+
+      - name: Build and push image
+        uses: ./.github/actions/docker-build-push
+        with:
+          context: release-src
+          tags: |
+            netboxlabs/opentelemetry-infinity:latest
+            netboxlabs/opentelemetry-infinity:${{ steps.latest.outputs.version }}
+          build-args: OTELCOL_VERSION=${{ steps.latest.outputs.version }}
+          dockerhub-username: ${{ secrets.DOCKERHUB_USERNAME }}
+          dockerhub-token: ${{ secrets.DOCKERHUB_TOKEN }}

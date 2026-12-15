@@ -1,6 +1,6 @@
 module github.com/netboxlabs/opentelemetry-infinity
 
-go 1.26.4
+go 1.27.5
 
 require (
 	github.com/amenzhinsky/go-memexec v0.7.1

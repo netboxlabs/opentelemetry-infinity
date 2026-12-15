@@ -33,7 +33,8 @@ mkdir -p "$work/root/$(dirname "$rel")"
 rc=0
 docker run --rm --user 0 --entrypoint sh -v "$work/root:/out" "$IMAGE" -c '
   set -e
-  apk add --no-cache -q upx
+  # Exit 3 means "not packed", so an apk failure must not pass its own status.
+  apk add --no-cache -q upx || exit 1
   if out=$(upx -q -d -o "/out$1" "$1" 2>&1); then
     exit 0
   elif printf "%s" "$out" | grep -q NotPackedException; then

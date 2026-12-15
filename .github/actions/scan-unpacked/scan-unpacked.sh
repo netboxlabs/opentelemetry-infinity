@@ -67,7 +67,8 @@ case "$rc" in
     ;;
 esac
 
-# These options match the image scan's in the workflows. Keep them in step.
+# The severities and --ignore-unfixed match the image scan's in the workflows.
+# Keep them in step.
 ignore=()
 if [ -n "${IGNOREFILE:-}" ]; then
   ignore=(--ignorefile "$IGNOREFILE")

@@ -11,6 +11,7 @@ on:
       - ".dockerignore"
       - "Makefile"
       - ".github/workflows/container-scan.yaml"
+      - ".github/actions/scan-unpacked/**"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -58,6 +59,14 @@ jobs:
           ignore-unfixed: true
           exit-code: "0"
           list-all-pkgs: "true"
+
+      # /exe is UPX-packed, so the image scan cannot read its Go modules.
+      - name: Scan the unpacked otlpinf binary
+        uses: ./.github/actions/scan-unpacked
+        with:
+          image: opentelemetry-infinity:scan
+          binary: /exe
+          report: trivy-output.json
 
       - name: Build scan summary
         id: scan-summary

@@ -1,0 +1,66 @@
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  // Inherit the org dependency-security standard (7-day window, strict
+  // filtering, CVE bypass). The central Renovate run reads this file; the
+  // repo is enrolled in netboxlabs/renovate config.js.
+  extends: [
+    'github>netboxlabs/renovate',
+    'config:recommended',
+    'docker:pinDigests',
+    ':dependencyDashboard',
+    ':semanticCommits',
+  ],
+  labels: ['dependencies'],
+  rangeStrategy: 'bump',
+  postUpdateOptions: ['gomodTidy'],
+  // main does not require status checks, and GitHub auto-merge is off.
+  // A merge to main runs otlpinf-release and rebuilds the develop image,
+  // so a person merges each dependency PR after CI is green.
+  semanticCommitType: 'chore',
+  semanticCommitScope: 'deps',
+  prConcurrentLimit: 5,
+
+  packageRules: [
+    {
+      description: 'GitHub Actions: SHA-pin and group non-major updates',
+      matchManagers: ['github-actions'],
+      pinDigests: true,
+      matchUpdateTypes: ['minor', 'patch', 'pin', 'digest'],
+      groupName: 'github-actions non-major',
+      semanticCommitType: 'ci',
+      semanticCommitScope: 'repo',
+    },
+    {
+      description: 'Separate major GitHub Actions updates for manual review',
+      matchManagers: ['github-actions'],
+      matchUpdateTypes: ['major'],
+      groupName: 'github-actions major',
+      semanticCommitType: 'ci',
+      semanticCommitScope: 'repo',
+    },
+    {
+      // go.mod (go directive), .tool-versions (asdf golang), and
+      // docker/Dockerfile (golang image) name one toolchain.
+      description: 'Group the Go toolchain across go.mod, .tool-versions, and the golang image',
+      matchPackageNames: ['go', 'golang', 'golang/go'],
+      groupName: 'Go version',
+      groupSlug: 'go-version',
+    },
+    {
+      description: 'Group non-major Go module updates (excludes the Go toolchain)',
+      matchManagers: ['gomod'],
+      matchUpdateTypes: ['minor', 'patch', 'pin', 'digest'],
+      matchPackageNames: ['!go', '!golang'],
+      groupName: 'non-major Go dependencies',
+      groupSlug: 'non-major-go',
+    },
+    {
+      description: 'Group non-major Docker updates (excludes the golang image, grouped with Go above)',
+      matchManagers: ['dockerfile'],
+      matchPackageNames: ['!golang'],
+      matchUpdateTypes: ['minor', 'patch', 'pin', 'digest'],
+      groupName: 'non-major Docker dependencies',
+      groupSlug: 'non-major-docker',
+    },
+  ],
+}

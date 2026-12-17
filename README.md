@@ -235,3 +235,9 @@ my_policy:
         exporters:
         - debug
 ```
+
+## Dependency updates
+
+Dependency updates arrive as pull requests from the central Renovate, which runs from [`netboxlabs/renovate`](https://github.com/netboxlabs/renovate) (weekdays, opening pull requests before 04:00 UTC) and reads [`renovate.json5`](renovate.json5). There is no Renovate workflow in this repo.
+
+It covers the Go modules in `go.mod`, the Go version shared by `go.mod`, `.tool-versions`, and `docker/Dockerfile`, the container base images, and the SHA-pinned GitHub Actions. The embedded `otelcol-contrib` release stays resolved at build time.

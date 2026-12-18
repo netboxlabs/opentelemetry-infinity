@@ -121,7 +121,7 @@ jobs:
         run: sha256sum otlpinf-amd64.zip otlpinf-arm64.zip otelcol-contrib-amd64.zip otelcol-contrib-arm64.zip > checksums.txt
 
       - name: Release
-        uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda # v3.0.0
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         env:
           TAG: ${{needs.check.outputs.release}}
         with:

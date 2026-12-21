@@ -1,7 +1,7 @@
 ARG GOARCH
 ARG GOARM
 
-FROM golang:1.27-alpine AS builder
+FROM golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS builder
 
 # The release whose otelcol-contrib to embed. The workflows pass it so every
 # platform embeds the same one: resolving "latest" per platform can land on the
